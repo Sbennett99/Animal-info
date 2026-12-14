@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.entity.animal.equine.Llama;
 import net.minecraft.world.entity.animal.panda.Panda;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -69,12 +70,17 @@ public class AnimalInteractionListener implements UseEntityCallback {
                 }
 
                 break;
+            case Llama llama:
+                final String llama_message = String.format("%s§r| §6Capacity %d", getHorsishString(llama), llama.getStrength()*3);
+    
+                if (llama_message != null){
+                    outText = Component.literal(llama_message);
+                }
+
+                break;
 
             case AbstractHorse horsish:
-                final double blockSpeed = horsish.getAttributeValue(Attributes.MOVEMENT_SPEED)* HORSE_SPEED_CONVERSION;
-                final double blockJump = jumpStrToBlocks(horsish.getAttributeValue(Attributes.JUMP_STRENGTH));
-                final double health_hearts = horsish.getAttributeValue(Attributes.MAX_HEALTH)/2;
-                final String horsish_message = String.format("§6Speed: %1$.2f §r| §bJump %2$.2f §r| §aHearts %3$.2f ",blockSpeed, blockJump, health_hearts);
+                final String horsish_message = getHorsishString(horsish);
                 if (horsish_message != null){
                     outText = Component.literal(horsish_message);
                 }
@@ -104,6 +110,13 @@ public class AnimalInteractionListener implements UseEntityCallback {
 
     private static double jumpStrToBlocks(double jumpPower){
         return (JUMP_A * jumpPower * jumpPower) + (JUMP_B * jumpPower);
+    }
+
+    private static String getHorsishString(AbstractHorse horsish){
+        final double blockSpeed = horsish.getAttributeValue(Attributes.MOVEMENT_SPEED)* HORSE_SPEED_CONVERSION;
+        final double blockJump = jumpStrToBlocks(horsish.getAttributeValue(Attributes.JUMP_STRENGTH));
+        final double health_hearts = horsish.getAttributeValue(Attributes.MAX_HEALTH)/2;
+        return String.format("§6Speed: %1$.2f §r| §bJump %2$.2f §r| §aHearts %3$.2f ",blockSpeed, blockJump, health_hearts);
     }
 
     private static void lingeringMessageHandeler(@NonNull Player player, @NonNull Entity entity ,@NonNull Component message){
